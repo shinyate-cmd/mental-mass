@@ -11,6 +11,7 @@
     --accent: #ffff00;
     --border: #ffffff;
     --dim: #bbbbbb;
+    --danger: #ff6666;
     --focus-bg: #222200;
   }
   * {
@@ -29,70 +30,69 @@
   }
   /* 上部：ログウィンドウ（コンパクト） */
   #log-window {
-    height: 26vh;
-    min-height: 130px;
+    height: 24vh;
+    min-height: 120px;
     border-bottom: 2px solid var(--border);
-    padding: 12px 16px;
+    padding: 10px 16px;
     overflow-y: auto;
-    font-size: 1.15rem;
-    line-height: 1.6;
+    font-size: 1.1rem;
+    line-height: 1.55;
   }
   #log-window p {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     border-bottom: 1px dotted #444;
-    padding-bottom: 4px;
+    padding-bottom: 3px;
   }
   #log-window p.highlight {
     color: var(--accent);
     font-weight: bold;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
   }
   /* 中央：操作ボタン・入力エリア（縦並び） */
   #main-area {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
     max-width: 720px;
     width: 100%;
     margin: 0 auto;
   }
-  /* タイトル画面専用スタイル */
   .title-screen {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: stretch;
-    gap: 16px;
-    padding: 10px 0;
+    gap: 14px;
+    padding: 6px 0;
     flex: 1;
   }
   .game-title {
-    font-size: 2.6rem;
+    font-size: 2.5rem;
     font-weight: bold;
     color: var(--accent);
     text-align: center;
     letter-spacing: 0.12em;
     border: 3px solid var(--accent);
-    padding: 20px 12px;
+    padding: 16px 12px;
     border-radius: 6px;
   }
   .game-subtitle {
     text-align: center;
     color: var(--dim);
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
   .start-btn {
-    font-size: 1.5rem !important;
+    font-size: 1.45rem !important;
     text-align: center !important;
-    padding: 20px !important;
+    padding: 18px !important;
     border: 3px solid var(--accent) !important;
     color: var(--accent) !important;
   }
-  .title-settings {
+  .panel-box {
     border: 1px solid var(--border);
     padding: 12px;
     display: flex;
@@ -107,11 +107,18 @@
     flex-wrap: wrap;
   }
   .step-title {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     color: var(--accent);
     margin-bottom: 4px;
     border-left: 5px solid var(--accent);
     padding-left: 10px;
+  }
+  .player-badge {
+    font-size: 0.95rem;
+    color: var(--accent);
+    text-align: right;
+    border-bottom: 1px dashed #555;
+    padding-bottom: 4px;
   }
   .vertical-list {
     display: flex;
@@ -123,7 +130,7 @@
     color: var(--fg);
     border: 2px solid var(--border);
     padding: 14px 18px;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: bold;
     text-align: left;
     cursor: pointer;
@@ -148,25 +155,40 @@
     color: var(--accent);
     border-color: var(--accent);
   }
+  /* 計算中の誤操作防止：中断ボタンは回答ボタンから離して上部に小さく配置 */
+  .play-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .quit-safe-btn {
+    padding: 6px 12px !important;
+    font-size: 0.9rem !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+    text-align: center !important;
+    width: auto !important;
+  }
   #question-box {
-    font-size: 2rem;
+    font-size: 2.1rem;
     font-weight: bold;
     color: var(--accent);
-    padding: 12px 0;
+    padding: 14px 0;
     text-align: center;
     border: 2px solid var(--accent);
-    margin-bottom: 8px;
+    margin: 6px 0;
   }
-  #answer-input {
+  input[type="number"], input[type="text"] {
     background-color: var(--bg);
     color: var(--fg);
     border: 2px solid var(--border);
     padding: 14px;
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     text-align: center;
     width: 100%;
   }
-  #answer-input:focus {
+  input[type="number"]:focus, input[type="text"]:focus {
     outline: 4px solid var(--accent);
     outline-offset: 2px;
     background-color: var(--focus-bg);
@@ -199,19 +221,19 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  #bottom-bar button, .title-settings button {
+  #bottom-bar button, .panel-box button {
     padding: 8px 12px;
     font-size: 0.95rem;
     text-align: center;
   }
-  #bottom-bar select, .title-settings select {
+  #bottom-bar select, .panel-box select {
     background-color: var(--bg);
     color: var(--fg);
     border: 2px solid var(--border);
     padding: 7px 10px;
     font-size: 0.95rem;
   }
-  #bottom-bar select:focus, .title-settings select:focus {
+  #bottom-bar select:focus, .panel-box select:focus {
     outline: 3px solid var(--accent);
   }
 </style>
@@ -233,15 +255,11 @@
       <button id="btn-bgm-toggle" type="button">BGM: OFF</button>
       <label for="bgm-select">曲:</label>
       <select id="bgm-select">
-        <option value="title">メンタル・マス（タイトル曲）</option>
-        <option value="random">ランダム再生</option>
-        <option value="driving">ドライビング風</option>
-        <option value="walking">ウォーキング風</option>
-        <option value="f1">F1レース風</option>
-        <option value="horse">競馬風</option>
-        <option value="country">カントリー風</option>
-        <option value="rock">ロック風</option>
-        <option value="pops">ポップス風</option>
+        <option value="auto">自動（画面に合わせて切替）</option>
+        <option value="mental_math">メンタルマス（タイトル）</option>
+        <option value="morning">朝のホームルーム（選択画面）</option>
+        <option value="practice">プラクティス（計算中・毎回変化）</option>
+        <option value="evening">夕方のホームルーム（結果画面）</option>
       </select>
       <label for="bgm-vol">音量:</label>
       <input id="bgm-vol" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="BGM音量">
@@ -252,14 +270,15 @@
 (() => {
   // ===== 状態管理 =====
   const state = {
-    step: 'title', // title, genre, format, difficulty, mode, playing, ranking, result
+    step: 'title', // title, player, genre, format, difficulty, mode, playing, ranking, result
+    currentPlayerId: null,
     genre: null,
     format: null,
     difficulty: null,
     mode: null,
     ttsEnabled: true,
     bgmPlaying: false,
-    bgmTrack: 'title',
+    bgmMode: 'auto', // auto, mental_math, morning, practice, evening
     currentTrackKey: null,
     // ゲーム中
     currentIndex: 0,
@@ -299,20 +318,60 @@
     { pts: 10000, name: '計算の神様' }
   ];
 
-  // ===== ストレージ =====
-  const STORAGE_KEY = 'mental_math_data_v1';
-  function loadData() {
+  // ===== セーブ＆プレーヤー管理（localStorage） =====
+  const STORAGE_KEY = 'mental_math_save_v3';
+
+  function loadSave() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.players)) return parsed;
+      }
     } catch (e) {}
-    return { points: 0, timeRanking: [], limitRanking: [] };
+    return {
+      lastPlayerId: null,
+      players: []
+    };
   }
-  function saveData(data) {
+
+  function writeSave(data) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (e) {}
   }
+
+  function getCurrentPlayer() {
+    const save = loadSave();
+    return save.players.find(p => p.id === state.currentPlayerId) || null;
+  }
+
+  function createPlayer(name) {
+    const save = loadSave();
+    const id = 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const player = {
+      id,
+      name: name.trim(),
+      points: 0,
+      timeRanking: [],
+      limitRanking: []
+    };
+    save.players.push(player);
+    save.lastPlayerId = id;
+    writeSave(save);
+    state.currentPlayerId = id;
+    return player;
+  }
+
+  function updateCurrentPlayer(updater) {
+    const save = loadSave();
+    const p = save.players.find(x => x.id === state.currentPlayerId);
+    if (!p) return null;
+    updater(p);
+    writeSave(save);
+    return p;
+  }
+
   function getTitle(points) {
     let t = TITLES[0].name;
     for (const item of TITLES) {
@@ -341,62 +400,21 @@
     window.speechSynthesis.cancel();
     const uttr = new SpeechSynthesisUtterance(text);
     uttr.lang = 'ja-JP';
-    uttr.rate = 1.05;
+    uttr.rate = 1.08;
     window.speechSynthesis.speak(uttr);
   }
 
-  // ===== Web Audio API プロシージャルBGM =====
+  // ===== Web Audio API =====
   let audioCtx = null;
   let bgmTimer = null;
   let masterGain = null;
 
   const TRACK_NAMES = {
-    title: 'メンタル・マス',
-    driving: 'ドライビング風',
-    walking: 'ウォーキング風',
-    f1: 'F1レース風',
-    horse: '競馬風',
-    country: 'カントリー風',
-    rock: 'ロック風',
-    pops: 'ポップス風'
+    mental_math: 'メンタルマス',
+    morning: '朝のホームルーム',
+    practice: 'プラクティス',
+    evening: '夕方のホームルーム'
   };
-
-  // 通常BGM（ゲーム中用）
-  const TRACKS = {
-    driving: { bpm: 124, wave: 'sawtooth', notes: [261.6, 329.6, 392.0, 440.0, 392.0, 329.6, 293.7, 349.2], bass: 130.8 },
-    walking: { bpm: 100, wave: 'triangle', notes: [261.6, 293.7, 329.6, 392.0, 329.6, 293.7, 261.6, 220.0], bass: 130.8 },
-    f1:      { bpm: 165, wave: 'square',   notes: [329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 440.0, 587.3], bass: 164.8 },
-    horse:   { bpm: 150, wave: 'triangle', notes: [293.7, 293.7, 440.0, 392.0, 349.2, 329.6, 293.7, 329.6], bass: 146.8 },
-    country: { bpm: 118, wave: 'triangle', notes: [261.6, 329.6, 392.0, 523.3, 440.0, 392.0, 329.6, 293.7], bass: 130.8 },
-    rock:    { bpm: 138, wave: 'sawtooth', notes: [220.0, 220.0, 261.6, 293.7, 329.6, 293.7, 261.6, 246.9], bass: 110.0 },
-    pops:    { bpm: 120, wave: 'sine',     notes: [523.3, 493.9, 440.0, 392.0, 440.0, 523.3, 587.3, 659.3], bass: 261.6 }
-  };
-
-  // タイトルBGM「メンタル・マス」
-  // テンポ72BPM / 約53秒ループ（起承転結：各4小節・計16小節）
-  // バイオリン風のびやかなメロディー ＋ 温かいベース
-  const TITLE_SCORE = [
-    // 【起】静かで穏やかな導入（Gmaj - Em7 - Cmaj7 - D7）
-    { bass: 98.00,  mel: [392.00, 493.88], dur: 2 }, // G2 / G4-B4
-    { bass: 82.41,  mel: [440.00, 392.00], dur: 2 }, // E2 / A4-G4
-    { bass: 130.81, mel: [329.63, 392.00], dur: 2 }, // C3 / E4-G4
-    { bass: 146.83, mel: [369.99, 440.00], dur: 2 }, // D3 / F#4-A4
-    // 【承】少しずつ広がるメロディー（G - Bm - C - D）
-    { bass: 98.00,  mel: [493.88, 587.33], dur: 2 }, // G2 / B4-D5
-    { bass: 123.47, mel: [523.25, 493.88], dur: 2 }, // B2 / C5-B4
-    { bass: 130.81, mel: [440.00, 493.88], dur: 2 }, // C3 / A4-B4
-    { bass: 146.83, mel: [587.33, 440.00], dur: 2 }, // D3 / D5-A4
-    // 【転】情緒的で少し高まる展開（Em - C - Am - D7）
-    { bass: 82.41,  mel: [659.25, 587.33], dur: 2 }, // E2 / E5-D5
-    { bass: 130.81, mel: [523.25, 659.25], dur: 2 }, // C3 / C5-E5
-    { bass: 110.00, mel: [587.33, 523.25], dur: 2 }, // A2 / D5-C5
-    { bass: 146.83, mel: [493.88, 587.33], dur: 2 }, // D3 / B4-D5
-    // 【結】穏やかに着地する終止（G - C - D7 - G）
-    { bass: 98.00,  mel: [493.88, 440.00], dur: 2 }, // G2 / B4-A4
-    { bass: 130.81, mel: [392.00, 440.00], dur: 2 }, // C3 / G4-A4
-    { bass: 146.83, mel: [440.00, 369.99], dur: 2 }, // D3 / A4-F#4
-    { bass: 98.00,  mel: [392.00, 392.00], dur: 2 }  // G2 / G4（余韻）
-  ];
 
   function ensureAudio() {
     if (!audioCtx) {
@@ -408,136 +426,344 @@
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
 
-  function playViolinNote(freq, startTime, durationSec) {
+  // ===== 正解時効果音：ピンポン！＋拍手音 =====
+  function playCorrectSE() {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+
+    // 1. ピンポン！（高めの澄んだ2音チャイム）
+    const playChime = (freq, start, dur) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.45, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    };
+    playChime(987.77, now, 0.25);        // ピン（B5）
+    playChime(783.99, now + 0.14, 0.45); // ポン（G5）
+
+    // 2. 拍手音（ノイズをバンドパスフィルタに通して複数回重ねる）
+    const clapCount = 6;
+    for (let i = 0; i < clapCount; i++) {
+      const t = now + 0.22 + i * 0.075 + Math.random() * 0.02;
+      const bufSize = Math.floor(audioCtx.sampleRate * 0.09);
+      const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufSize * 0.25));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400 + Math.random() * 600, t);
+      filter.Q.setValueAtTime(1.5, t);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.28, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(t);
+    }
+  }
+
+  // ===== 汎用楽器ヘルパー =====
+  function playOsc(type, freq, start, dur, vol, filterFreq = null) {
     const osc = audioCtx.createOscillator();
-    const vibrato = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(vol, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+    if (filterFreq) {
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(filterFreq, start);
+      osc.connect(filter);
+      filter.connect(gain);
+    } else {
+      osc.connect(gain);
+    }
+    gain.connect(masterGain);
+    osc.start(start);
+    osc.stop(start + dur + 0.03);
+  }
+
+  function playChord(type, freqs, start, dur, vol, filterFreq = 1800) {
+    freqs.forEach(f => playOsc(type, f, start, dur, vol / freqs.length, filterFreq));
+  }
+
+  function playFluteNote(freq, start, dur, vol = 0.22) {
+    const osc = audioCtx.createOscillator();
+    const vib = audioCtx.createOscillator();
     const vibGain = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
     const gain = audioCtx.createGain();
 
-    // バイオリンの温かみのある音色（sawtooth + ローパスフィルタ）
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(freq, startTime);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
 
-    // やわらかなビブラート
-    vibrato.type = 'sine';
-    vibrato.frequency.setValueAtTime(5.2, startTime);
-    vibGain.gain.setValueAtTime(3.0, startTime);
-    vibrato.connect(vibGain);
+    vib.type = 'sine';
+    vib.frequency.setValueAtTime(5.0, start);
+    vibGain.gain.setValueAtTime(2.5, start);
+    vib.connect(vibGain);
     vibGain.connect(osc.frequency);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1600, startTime);
-    filter.Q.setValueAtTime(1.2, startTime);
+    filter.frequency.setValueAtTime(2200, start);
 
-    // のびやかなアタック・リリース
-    gain.gain.setValueAtTime(0.001, startTime);
-    gain.gain.linearRampToValueAtTime(0.22, startTime + Math.min(0.35, durationSec * 0.25));
-    gain.gain.setValueAtTime(0.18, startTime + durationSec * 0.75);
-    gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(vol, start + 0.14);
+    gain.gain.setValueAtTime(vol * 0.85, start + dur * 0.72);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(masterGain);
-
-    osc.start(startTime);
-    vibrato.start(startTime);
-    osc.stop(startTime + durationSec + 0.05);
-    vibrato.stop(startTime + durationSec + 0.05);
+    osc.start(start);
+    vib.start(start);
+    osc.stop(start + dur + 0.05);
+    vib.stop(start + dur + 0.05);
   }
 
-  function playWarmBass(freq, startTime, durationSec) {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, startTime);
-
-    gain.gain.setValueAtTime(0.001, startTime);
-    gain.gain.linearRampToValueAtTime(0.32, startTime + 0.15);
-    gain.gain.setValueAtTime(0.26, startTime + durationSec * 0.7);
-    gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec);
-
-    osc.connect(gain);
-    gain.connect(masterGain);
-    osc.start(startTime);
-    osc.stop(startTime + durationSec + 0.05);
-  }
-
-  function startTitleBgm() {
-    ensureAudio();
-    stopBgm(false);
-    state.currentTrackKey = 'title';
-    const beatSec = 60 / 72; // 72BPM
-    const barMs = beatSec * 4 * 1000; // 1小節 約3.33秒 × 16小節 = 約53秒
-    let barIndex = 0;
-
-    function playBar() {
-      const now = audioCtx.currentTime;
-      const bar = TITLE_SCORE[barIndex % TITLE_SCORE.length];
-      playWarmBass(bar.bass, now, beatSec * 3.9);
-      const halfDur = beatSec * 2;
-      playViolinNote(bar.mel[0], now, halfDur * 1.02);
-      playViolinNote(bar.mel[1], now + halfDur, halfDur * 1.05);
-      barIndex++;
-    }
-
-    playBar();
-    bgmTimer = setInterval(playBar, barMs);
-    state.bgmPlaying = true;
-    syncControlsUI();
-  }
-
-  function pickTrackKey() {
-    if (state.bgmTrack === 'title') return 'title';
-    if (state.bgmTrack !== 'random') return state.bgmTrack;
-    const keys = Object.keys(TRACKS);
-    return keys[Math.floor(Math.random() * keys.length)];
-  }
-
-  function startBgm() {
-    const key = pickTrackKey();
-    if (key === 'title') {
-      startTitleBgm();
-      return;
-    }
-    ensureAudio();
-    stopBgm(false);
-    state.currentTrackKey = key;
-    const track = TRACKS[key];
-    const stepMs = (60 / track.bpm / 2) * 1000;
-    let step = 0;
-
-    bgmTimer = setInterval(() => {
-      const now = audioCtx.currentTime;
+  function playDrumHit(type, start) {
+    if (type === 'kick') {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = track.wave;
-      const freq = track.notes[step % track.notes.length];
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + stepMs / 1000 * 0.9);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(140, start);
+      osc.frequency.exponentialRampToValueAtTime(42, start + 0.12);
+      gain.gain.setValueAtTime(0.45, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
       osc.connect(gain);
       gain.connect(masterGain);
-      osc.start(now);
-      osc.stop(now + stepMs / 1000);
+      osc.start(start);
+      osc.stop(start + 0.16);
+    } else if (type === 'snare') {
+      const bufSize = Math.floor(audioCtx.sampleRate * 0.1);
+      const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(1200, start);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.18, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.1);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      noise.start(start);
+    } else if (type === 'hihat') {
+      const bufSize = Math.floor(audioCtx.sampleRate * 0.04);
+      const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(5500, start);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.07, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.04);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      noise.start(start);
+    }
+  }
 
-      if (step % 2 === 0) {
-        const bOsc = audioCtx.createOscillator();
-        const bGain = audioCtx.createGain();
-        bOsc.type = 'sine';
-        bOsc.frequency.setValueAtTime(track.bass, now);
-        bGain.gain.setValueAtTime(0.22, now);
-        bGain.gain.exponentialRampToValueAtTime(0.001, now + stepMs / 1000 * 1.8);
-        bOsc.connect(bGain);
-        bGain.connect(masterGain);
-        bOsc.start(now);
-        bOsc.stop(now + stepMs / 1000 * 1.9);
+  // ===== 曲1：タイトル曲「メンタルマス」（テクノポップ・起承転結・和音・印象的なサビ） =====
+  function startMentalMathBgm() {
+    const bpm = 128;
+    const stepMs = (60 / bpm / 2) * 1000; // 8分音符
+    // 16小節（128ステップ）：起(0-31) / 承(32-63) / 転・サビ(64-95) / 結(96-127)
+    const chords = [
+      // 起：C - G - Am - F
+      [261.63, 329.63, 392.00], [196.00, 246.94, 293.66], [220.00, 261.63, 329.63], [174.61, 220.00, 261.63],
+      // 承：Dm - G - C - E7
+      [293.66, 349.23, 440.00], [196.00, 246.94, 293.66], [261.63, 329.63, 392.00], [207.65, 246.94, 329.63],
+      // 転・サビ：F - G - Em - Am (キャッチーで盛り上がる！)
+      [174.61, 220.00, 261.63], [196.00, 246.94, 293.66], [164.81, 196.00, 246.94], [220.00, 261.63, 329.63],
+      // 結：F - G - C - C
+      [174.61, 220.00, 261.63], [196.00, 246.94, 293.66], [261.63, 329.63, 392.00], [261.63, 329.63, 392.00]
+    ];
+    const melody = [
+      // 起（8ステップ×4）
+      523.25,0, 659.25,0, 587.33,523.25, 392.00,0,  392.00,0, 493.88,0, 523.25,493.88, 392.00,0,
+      440.00,0, 523.25,0, 659.25,523.25, 440.00,0,  349.23,0, 440.00,0, 523.25,0, 493.88,0,
+      // 承
+      587.33,0, 659.25,0, 698.46,659.25, 587.33,0,  493.88,0, 587.33,0, 659.25,587.33, 493.88,0,
+      523.25,0, 659.25,0, 783.99,0, 659.25,0,       659.25,0, 587.33,0, 659.25,0, 0,0,
+      // 転・サビ（印象的な高音とリズム）
+      698.46,698.46, 0,659.25, 698.46,0, 783.99,0,  783.99,783.99, 0,698.46, 783.99,0, 880.00,0,
+      783.99,0, 659.25,0, 587.33,659.25, 783.99,0,  880.00,0, 783.99,0, 659.25,587.33, 523.25,0,
+      // 結
+      698.46,0, 659.25,0, 587.33,0, 523.25,0,       587.33,0, 659.25,0, 783.99,0, 587.33,0,
+      523.25,0, 0,0, 659.25,0, 0,0,                 783.99,0, 0,0, 0,0, 0,0
+    ];
+
+    let step = 0;
+    bgmTimer = setInterval(() => {
+      const now = audioCtx.currentTime;
+      const bar = Math.floor(step / 8) % chords.length;
+      const chord = chords[bar];
+      const beat = step % 8;
+      const isChorus = bar >= 8 && bar <= 11;
+
+      // テクノポップのテンポの良いベース（オクターブ交互）
+      const bassRoot = chord[0] / 2;
+      playOsc('sawtooth', beat % 2 === 0 ? bassRoot : bassRoot * 2, now, stepMs / 1000 * 0.85, 0.22, 650);
+
+      // ドラム
+      if (beat % 2 === 0) playDrumHit('kick', now);
+      if (beat === 2 || beat === 6) playDrumHit('snare', now);
+      playDrumHit('hihat', now);
+
+      // 和音パッド（小節頭とサビの裏）
+      if (beat === 0 || (isChorus && beat === 4)) {
+        playChord('triangle', chord, now, (stepMs / 1000) * (isChorus ? 3.8 : 7.5), isChorus ? 0.22 : 0.16, 2000);
+      }
+
+      // メロディー
+      const mFreq = melody[step % melody.length];
+      if (mFreq > 0) {
+        playOsc('square', mFreq, now, stepMs / 1000 * 0.9, isChorus ? 0.2 : 0.14, 2400);
+        if (isChorus) {
+          // サビはオクターブ下を重ねて厚みを出す
+          playOsc('sawtooth', mFreq / 2, now, stepMs / 1000 * 0.85, 0.08, 1800);
+        }
       }
       step++;
     }, stepMs);
+  }
 
+  // ===== 曲2：モード選択画面「朝のホームルーム」（ゆったり・しっかりベース・フルート） =====
+  function startMorningBgm() {
+    const bpm = 76;
+    const beatMs = (60 / bpm) * 1000;
+    // Fmaj - Dm7 - Gm7 - C7 (明るく爽やかな朝)
+    const bars = [
+      { bass: 87.31,  chord: [174.61, 220.00, 261.63, 329.63], mel: [523.25, 440.00] },
+      { bass: 73.42,  chord: [146.83, 174.61, 220.00, 261.63], mel: [392.00, 440.00] },
+      { bass: 98.00,  chord: [196.00, 233.08, 293.66, 349.23], mel: [466.16, 440.00] },
+      { bass: 65.41,  chord: [130.81, 164.81, 196.00, 233.08], mel: [392.00, 349.23] }
+    ];
+    let barIdx = 0;
+    const playBar = () => {
+      const now = audioCtx.currentTime;
+      const b = bars[barIdx % bars.length];
+      const dur = (beatMs / 1000) * 4;
+      playOsc('triangle', b.bass, now, dur * 0.96, 0.34, 420);
+      playChord('sine', b.chord, now, dur * 0.92, 0.14, 1100);
+      playFluteNote(b.mel[0], now, dur * 0.48, 0.22);
+      playFluteNote(b.mel[1], now + dur * 0.5, dur * 0.48, 0.22);
+      barIdx++;
+    };
+    playBar();
+    bgmTimer = setInterval(playBar, beatMs * 4);
+  }
+
+  // ===== 曲4：結果確認画面「夕方のホームルーム」（朝と対になる哀愁の短調） =====
+  function startEveningBgm() {
+    const bpm = 74;
+    const beatMs = (60 / bpm) * 1000;
+    // Dm - Bbmaj7 - Gm7 - A7 (朝のホームルームとメロディーの骨格が共通、夕暮れの哀愁)
+    const bars = [
+      { bass: 73.42,  chord: [146.83, 174.61, 220.00, 261.63], mel: [523.25, 440.00] },
+      { bass: 116.54, chord: [116.54, 146.83, 174.61, 220.00], mel: [392.00, 440.00] },
+      { bass: 98.00,  chord: [196.00, 233.08, 293.66, 349.23], mel: [466.16, 440.00] },
+      { bass: 110.00, chord: [110.00, 138.59, 164.81, 196.00], mel: [369.99, 329.63] }
+    ];
+    let barIdx = 0;
+    const playBar = () => {
+      const now = audioCtx.currentTime;
+      const b = bars[barIdx % bars.length];
+      const dur = (beatMs / 1000) * 4;
+      playOsc('triangle', b.bass, now, dur * 0.98, 0.32, 360);
+      playChord('sine', b.chord, now, dur * 0.94, 0.14, 950);
+      playFluteNote(b.mel[0], now, dur * 0.48, 0.21);
+      playFluteNote(b.mel[1], now + dur * 0.5, dur * 0.48, 0.21);
+      barIdx++;
+    };
+    playBar();
+    bgmTimer = setInterval(playBar, beatMs * 4);
+  }
+
+  // ===== 曲3：計算中「プラクティス」（一定ドラム＋ギター/キーボード/メロディーを毎回ランダム生成） =====
+  function startPracticeBgm() {
+    const bpm = 104;
+    const stepMs = (60 / bpm / 2) * 1000;
+    // ペンタトニックスケール（どの音を重ねても計算の邪魔にならず心地よい）
+    const scale = [261.63, 293.7, 329.63, 392.00, 440.00, 523.25];
+    const guitarChords = [
+      [130.81, 196.00, 261.63],
+      [110.00, 164.81, 220.00],
+      [87.31, 130.81, 174.61],
+      [98.00, 146.83, 196.00]
+    ];
+    // 再生するたびに毎回異なるパターンを生成
+    const melPattern = Array.from({ length: 16 }, () => (Math.random() < 0.45 ? scale[Math.floor(Math.random() * scale.length)] : 0));
+    const keyWave = Math.random() < 0.5 ? 'sine' : 'triangle';
+
+    let step = 0;
+    bgmTimer = setInterval(() => {
+      const now = audioCtx.currentTime;
+      const beat = step % 8;
+      // 一定テンポの控えめなドラム
+      if (beat === 0 || beat === 4) playDrumHit('kick', now);
+      if (beat === 2 || beat === 6) playDrumHit('snare', now);
+      if (beat % 2 === 0) playDrumHit('hihat', now);
+
+      // エレキギター風バッキング（小節頭）
+      const chord = guitarChords[Math.floor(step / 8) % guitarChords.length];
+      if (beat === 0) {
+        playChord('sawtooth', chord, now, (stepMs / 1000) * 6, 0.08, 950);
+      }
+
+      // キーボード＆ランダムメロディー
+      const m = melPattern[step % melPattern.length];
+      if (m > 0) {
+        playOsc(keyWave, m, now, (stepMs / 1000) * 1.4, 0.1, 1600);
+      }
+      step++;
+    }, stepMs);
+  }
+
+  function playTrack(key) {
+    ensureAudio();
+    stopBgm(false);
+    state.currentTrackKey = key;
+    if (key === 'mental_math') startMentalMathBgm();
+    else if (key === 'morning') startMorningBgm();
+    else if (key === 'practice') startPracticeBgm();
+    else if (key === 'evening') startEveningBgm();
     state.bgmPlaying = true;
     syncControlsUI();
+  }
+
+  function applyScreenBgm(screenTrackKey) {
+    if (!state.bgmPlaying) return;
+    if (state.bgmMode === 'auto') {
+      if (state.currentTrackKey !== screenTrackKey || screenTrackKey === 'practice') {
+        playTrack(screenTrackKey);
+      }
+    }
   }
 
   function stopBgm(updateBtn = true) {
@@ -549,19 +775,25 @@
     if (updateBtn) syncControlsUI();
   }
 
+  function getTargetTrackForCurrentStep() {
+    if (state.bgmMode !== 'auto') return state.bgmMode;
+    if (state.step === 'title' || state.step === 'player') return 'mental_math';
+    if (state.step === 'playing') return 'practice';
+    if (state.step === 'result' || state.step === 'ranking') return 'evening';
+    return 'morning';
+  }
+
   function syncControlsUI() {
     const ttsText = `読み上げ: ${state.ttsEnabled ? 'ON' : 'OFF'}`;
-    const bgmText = state.bgmPlaying ? `BGM: ON (${TRACK_NAMES[state.currentTrackKey]})` : 'BGM: OFF';
+    const bgmText = state.bgmPlaying ? `BGM: ON (${TRACK_NAMES[state.currentTrackKey] || ''})` : 'BGM: OFF';
     document.getElementById('btn-tts-toggle').textContent = ttsText;
     document.getElementById('btn-bgm-toggle').textContent = bgmText;
-    document.getElementById('bgm-select').value = state.bgmTrack;
+    document.getElementById('bgm-select').value = state.bgmMode;
 
     const tTts = document.getElementById('title-btn-tts');
     const tBgm = document.getElementById('title-btn-bgm');
-    const tSel = document.getElementById('title-bgm-select');
     if (tTts) tTts.textContent = ttsText;
     if (tBgm) tBgm.textContent = bgmText;
-    if (tSel) tSel.value = state.bgmTrack;
   }
 
   // 下部コントロールイベント
@@ -574,13 +806,13 @@
 
   document.getElementById('btn-bgm-toggle').addEventListener('click', () => {
     if (state.bgmPlaying) stopBgm();
-    else startBgm();
+    else playTrack(getTargetTrackForCurrentStep());
   });
 
   document.getElementById('bgm-select').addEventListener('change', (e) => {
-    state.bgmTrack = e.target.value;
+    state.bgmMode = e.target.value;
     syncControlsUI();
-    if (state.bgmPlaying) startBgm();
+    if (state.bgmPlaying) playTrack(getTargetTrackForCurrentStep());
   });
 
   document.getElementById('bgm-vol').addEventListener('input', (e) => {
@@ -597,6 +829,15 @@
     return btn;
   }
 
+  function renderPlayerBadge() {
+    const p = getCurrentPlayer();
+    if (!p) return null;
+    const div = document.createElement('div');
+    div.className = 'player-badge';
+    div.textContent = `プレーヤー: ${p.name} ｜ ${getTitle(p.points)}（${p.points} pt）`;
+    return div;
+  }
+
   function focusFirst() {
     const first = mainEl.querySelector('button, input');
     if (first) first.focus();
@@ -606,6 +847,7 @@
   function renderTitle() {
     clearTimer();
     state.step = 'title';
+    applyScreenBgm('mental_math');
     mainEl.innerHTML = '';
 
     const wrap = document.createElement('div');
@@ -621,43 +863,23 @@
     subEl.textContent = '聴覚・キーボード対応 計算トレーニング';
     wrap.appendChild(subEl);
 
-    // タイトル画面内の設定エリア（BGM・音声読み上げ）
     const settingsBox = document.createElement('div');
-    settingsBox.className = 'title-settings';
+    settingsBox.className = 'panel-box';
     settingsBox.innerHTML = `
       <div class="setting-row">
         <span>音声読み上げ設定</span>
         <button id="title-btn-tts" type="button"></button>
       </div>
       <div class="setting-row">
-        <span>BGM設定</span>
+        <span>BGM設定（タイトル曲：メンタルマス）</span>
         <button id="title-btn-bgm" type="button"></button>
-      </div>
-      <div class="setting-row">
-        <label for="title-bgm-select">BGM曲選択</label>
-        <select id="title-bgm-select">
-          <option value="title">メンタル・マス（タイトル曲）</option>
-          <option value="random">ランダム再生</option>
-          <option value="driving">ドライビング風</option>
-          <option value="walking">ウォーキング風</option>
-          <option value="f1">F1レース風</option>
-          <option value="horse">競馬風</option>
-          <option value="country">カントリー風</option>
-          <option value="rock">ロック風</option>
-          <option value="pops">ポップス風</option>
-        </select>
       </div>
     `;
     wrap.appendChild(settingsBox);
 
-    const startBtn = makeBtn('タップしてスタート（ジャンル選択へ）', () => {
+    const startBtn = makeBtn('タップしてスタート（プレーヤー選択へ）', () => {
       ensureAudio();
-      // タイトル曲のままならゲーム用にランダム再生へ切り替え
-      if (state.bgmPlaying && state.currentTrackKey === 'title' && state.bgmTrack === 'title') {
-        state.bgmTrack = 'random';
-        startBgm();
-      }
-      renderGenre();
+      renderPlayerSelect();
     });
     startBtn.className = 'start-btn';
     wrap.appendChild(startBtn);
@@ -673,23 +895,86 @@
     });
     document.getElementById('title-btn-bgm').addEventListener('click', () => {
       if (state.bgmPlaying) stopBgm();
-      else startBgm();
-    });
-    document.getElementById('title-bgm-select').addEventListener('change', (e) => {
-      state.bgmTrack = e.target.value;
-      syncControlsUI();
-      if (state.bgmPlaying) startBgm();
+      else playTrack('mental_math');
     });
 
     addLog('メンタル・マスへようこそ。BGMや音声読み上げを設定してから、スタートボタンを押してください。', true);
     startBtn.focus();
   }
 
+  // ===== プレーヤー選択・作成画面 =====
+  function renderPlayerSelect() {
+    clearTimer();
+    state.step = 'player';
+    applyScreenBgm('mental_math');
+    const save = loadSave();
+
+    mainEl.innerHTML = '<div class="step-title">プレーヤー選択・新規作成</div>';
+
+    // 既存プレーヤー一覧
+    if (save.players.length > 0) {
+      const listTitle = document.createElement('p');
+      listTitle.textContent = '遊ぶプレーヤーを選んでください：';
+      mainEl.appendChild(listTitle);
+
+      const list = document.createElement('div');
+      list.className = 'vertical-list';
+      save.players.forEach(p => {
+        const label = `${p.name}（${getTitle(p.points)} / ${p.points} pt）`;
+        list.appendChild(makeBtn(label, () => {
+          state.currentPlayerId = p.id;
+          const s = loadSave();
+          s.lastPlayerId = p.id;
+          writeSave(s);
+          addLog(`プレーヤー「${p.name}」でスタートします。`);
+          renderGenre();
+        }));
+      });
+      mainEl.appendChild(list);
+    }
+
+    // 新規作成フォーム
+    const createBox = document.createElement('form');
+    createBox.className = 'panel-box';
+    createBox.innerHTML = `<label for="new-player-name">新しいプレーヤーを作成：</label>`;
+    const nameInput = document.createElement('input');
+    nameInput.id = 'new-player-name';
+    nameInput.type = 'text';
+    nameInput.placeholder = '名前を入力（例：たろう）';
+    nameInput.maxLength = 16;
+    createBox.appendChild(nameInput);
+
+    const createBtn = document.createElement('button');
+    createBtn.type = 'submit';
+    createBtn.textContent = '作成してはじめる';
+    createBox.appendChild(createBtn);
+
+    createBox.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) return;
+      const p = createPlayer(name);
+      addLog(`新しいプレーヤー「${p.name}」を作成しました。`);
+      renderGenre();
+    });
+
+    mainEl.appendChild(createBox);
+    mainEl.appendChild(makeBtn('← タイトル画面へ戻る', renderTitle, true));
+
+    addLog('プレーヤーを選択するか、新しく作成してください。');
+    focusFirst();
+  }
+
   // ===== ステップ1：ジャンル選択 =====
   function renderGenre() {
     clearTimer();
     state.step = 'genre';
-    mainEl.innerHTML = '<div class="step-title">1. ジャンル選択</div>';
+    applyScreenBgm('morning');
+    mainEl.innerHTML = '';
+    const badge = renderPlayerBadge();
+    if (badge) mainEl.appendChild(badge);
+    mainEl.innerHTML += '<div class="step-title">1. ジャンル選択</div>';
+
     const list = document.createElement('div');
     list.className = 'vertical-list';
     GENRES.forEach(g => {
@@ -704,7 +989,7 @@
         }
       }));
     });
-    list.appendChild(makeBtn('← タイトル画面へ戻る', renderTitle, true));
+    list.appendChild(makeBtn('← プレーヤー選択へ戻る', renderPlayerSelect, true));
     mainEl.appendChild(list);
     addLog('ジャンルを選択してください。');
     focusFirst();
@@ -713,10 +998,14 @@
   // ===== ステップ2：出題形式選択 =====
   function renderFormat() {
     state.step = 'format';
-    mainEl.innerHTML = '<div class="step-title">2. 出題形式選択</div>';
+    applyScreenBgm('morning');
+    mainEl.innerHTML = '';
+    const badge = renderPlayerBadge();
+    if (badge) mainEl.appendChild(badge);
+    mainEl.innerHTML += '<div class="step-title">2. 出題形式選択</div>';
+
     const list = document.createElement('div');
     list.className = 'vertical-list';
-
     if (state.genre === 'kuku') {
       [
         { key: 'asc', label: '1の段から9の段まで（昇順）' },
@@ -742,7 +1031,6 @@
         }));
       });
     }
-
     list.appendChild(makeBtn('← ジャンル選択へ戻る', renderGenre, true));
     mainEl.appendChild(list);
     addLog('出題形式を選択してください。');
@@ -752,7 +1040,12 @@
   // ===== ステップ3：難易度選択 =====
   function renderDifficulty() {
     state.step = 'difficulty';
-    mainEl.innerHTML = '<div class="step-title">3. 難易度選択</div>';
+    applyScreenBgm('morning');
+    mainEl.innerHTML = '';
+    const badge = renderPlayerBadge();
+    if (badge) mainEl.appendChild(badge);
+    mainEl.innerHTML += '<div class="step-title">3. 難易度選択</div>';
+
     const list = document.createElement('div');
     list.className = 'vertical-list';
     DIFFICULTIES.forEach(d => {
@@ -771,16 +1064,19 @@
   // ===== ステップ4：モード選択 =====
   function renderMode() {
     state.step = 'mode';
-    mainEl.innerHTML = '<div class="step-title">4. モード選択</div>';
+    applyScreenBgm('morning');
+    mainEl.innerHTML = '';
+    const badge = renderPlayerBadge();
+    if (badge) mainEl.appendChild(badge);
+    mainEl.innerHTML += '<div class="step-title">4. モード選択</div>';
+
     const list = document.createElement('div');
     list.className = 'vertical-list';
-
     list.appendChild(makeBtn('タイム測定（回答終了までの時間を測る）', () => startGame('time')));
     list.appendChild(makeBtn('時間制限（制限時間内に何問答えられるか）', () => startGame('limit')));
     list.appendChild(makeBtn('練習モード（時間無制限で練習）', () => startGame('practice')));
     list.appendChild(makeBtn('ランキング・称号確認', renderRanking));
     list.appendChild(makeBtn('← 難易度選択へ戻る', renderDifficulty, true));
-
     mainEl.appendChild(list);
     addLog('モードを選択してください。');
     focusFirst();
@@ -789,38 +1085,40 @@
   // ===== ランキング・称号画面 =====
   function renderRanking() {
     state.step = 'ranking';
-    const data = loadData();
-    const title = getTitle(data.points);
-    mainEl.innerHTML = '<div class="step-title">ランキング・称号確認</div>';
+    applyScreenBgm('evening');
+    const p = getCurrentPlayer();
+    const title = getTitle(p.points);
 
+    mainEl.innerHTML = '<div class="step-title">ランキング・称号確認</div>';
     const panel = document.createElement('div');
     panel.className = 'info-panel';
-    let html = `<h3>現在の称号: ${title}</h3>`;
-    html += `<p>累計ポイント: <strong>${data.points} pt</strong></p>`;
+    let html = `<h3>プレーヤー: ${p.name}</h3>`;
+    html += `<p>現在の称号: <strong>${title}</strong></p>`;
+    html += `<p>累計ポイント: <strong>${p.points} pt</strong></p>`;
 
-    const next = TITLES.find(t => t.pts > data.points);
+    const next = TITLES.find(t => t.pts > p.points);
     if (next) {
-      html += `<p>次の称号「${next.name}」まで あと ${next.pts - data.points} pt</p>`;
+      html += `<p>次の称号「${next.name}」まで あと ${next.pts - p.points} pt</p>`;
     } else {
       html += `<p>最高称号に到達しています！</p>`;
     }
 
     html += `<hr style="margin:10px 0; border-color:#444;">`;
     html += `<h3>タイム測定 TOP5（速い順）</h3>`;
-    if (data.timeRanking.length === 0) {
+    if (p.timeRanking.length === 0) {
       html += `<p>まだ記録がありません。</p>`;
     } else {
-      data.timeRanking.slice(0, 5).forEach((r, i) => {
+      p.timeRanking.slice(0, 5).forEach((r, i) => {
         html += `<p>${i + 1}位: ${r.time.toFixed(1)}秒（${r.diff} / ミス${r.miss}）</p>`;
       });
     }
 
     html += `<hr style="margin:10px 0; border-color:#444;">`;
     html += `<h3>時間制限 TOP5（正解数順）</h3>`;
-    if (data.limitRanking.length === 0) {
+    if (p.limitRanking.length === 0) {
       html += `<p>まだ記録がありません。</p>`;
     } else {
-      data.limitRanking.slice(0, 5).forEach((r, i) => {
+      p.limitRanking.slice(0, 5).forEach((r, i) => {
         html += `<p>${i + 1}位: ${r.score}問正解（${r.diff}）</p>`;
       });
     }
@@ -834,7 +1132,7 @@
     list.appendChild(makeBtn('ジャンル選択へ戻る', renderGenre, true));
     mainEl.appendChild(list);
 
-    addLog(`現在の称号は「${title}」、累計ポイントは${data.points}ポイントです。`);
+    addLog(`${p.name}さんの称号は「${title}」、累計ポイントは${p.points}ポイントです。`);
     focusFirst();
   }
 
@@ -911,6 +1209,9 @@
     state.totalQuestions = state.difficulty.count;
     state.timeLimitSec = state.difficulty.limit;
 
+    // 計算中BGM（毎回ランダム生成されるプラクティス）
+    applyScreenBgm('practice');
+
     const modeLabel = mode === 'time' ? 'タイム測定' : mode === 'limit' ? `時間制限(${state.timeLimitSec}秒)` : '練習モード';
     addLog(`${modeLabel}を開始します！`, true);
     nextQuestion();
@@ -935,10 +1236,14 @@
     state.currentAnswer = q.ans;
 
     mainEl.innerHTML = '';
+
+    // 誤操作防止：中断ボタンは回答ボタンから離して上部に小さく配置
+    const header = document.createElement('div');
+    header.className = 'play-header';
+
     const status = document.createElement('div');
     status.id = 'status-bar';
-    status.style.textAlign = 'center';
-    status.style.fontSize = '1.1rem';
+    status.style.fontSize = '1.05rem';
     if (state.mode === 'time') {
       status.textContent = `第 ${state.currentIndex + 1} 問 / 全 ${state.totalQuestions} 問（ミス: ${state.miss}）`;
     } else if (state.mode === 'limit') {
@@ -947,7 +1252,17 @@
     } else {
       status.textContent = `練習中: 正解 ${state.score}問 / ミス ${state.miss}回`;
     }
-    mainEl.appendChild(status);
+    header.appendChild(status);
+
+    const quitBtn = makeBtn('中断', () => {
+      clearTimer();
+      renderMode();
+    });
+    quitBtn.className = 'quit-safe-btn';
+    quitBtn.setAttribute('aria-label', '中断してモード選択へ戻る');
+    header.appendChild(quitBtn);
+
+    mainEl.appendChild(header);
 
     const qBox = document.createElement('div');
     qBox.id = 'question-box';
@@ -969,18 +1284,13 @@
     submitBtn.textContent = '回答する';
     form.appendChild(submitBtn);
 
-    const quitBtn = makeBtn('中断してモード選択へ戻る', () => {
-      clearTimer();
-      renderMode();
-    }, true);
-    form.appendChild(quitBtn);
-
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const val = input.value.trim();
       if (val === '') return;
       const num = parseInt(val, 10);
       if (num === state.currentAnswer) {
+        playCorrectSE(); // ピンポン！＋拍手音
         state.score++;
         state.currentIndex++;
         addLog(`正解！ (${q.text.replace('?', q.ans)})`);
@@ -1001,45 +1311,46 @@
   function finishGame() {
     clearTimer();
     state.step = 'result';
+    applyScreenBgm('evening'); // 結果確認画面：夕方のホームルーム
+
     const elapsed = (Date.now() - state.startTime) / 1000;
-    const data = loadData();
     let earnedPts = 0;
 
-    if (state.mode === 'time') {
-      earnedPts = Math.max(10, Math.round((120 - Math.min(100, elapsed)) * state.difficulty.mult));
-      data.points += earnedPts;
-      data.timeRanking.push({ time: elapsed, miss: state.miss, diff: state.difficulty.label });
-      data.timeRanking.sort((a, b) => a.time - b.time);
-      data.timeRanking = data.timeRanking.slice(0, 20);
-      saveData(data);
-    } else if (state.mode === 'limit') {
-      earnedPts = Math.round(state.score * 10 * state.difficulty.mult);
-      data.points += earnedPts;
-      data.limitRanking.push({ score: state.score, diff: state.difficulty.label });
-      data.limitRanking.sort((a, b) => b.score - a.score);
-      data.limitRanking = data.limitRanking.slice(0, 20);
-      saveData(data);
-    }
+    const p = updateCurrentPlayer((player) => {
+      if (state.mode === 'time') {
+        earnedPts = Math.max(10, Math.round((120 - Math.min(100, elapsed)) * state.difficulty.mult));
+        player.points += earnedPts;
+        player.timeRanking.push({ time: elapsed, miss: state.miss, diff: state.difficulty.label });
+        player.timeRanking.sort((a, b) => a.time - b.time);
+        player.timeRanking = player.timeRanking.slice(0, 20);
+      } else if (state.mode === 'limit') {
+        earnedPts = Math.round(state.score * 10 * state.difficulty.mult);
+        player.points += earnedPts;
+        player.limitRanking.push({ score: state.score, diff: state.difficulty.label });
+        player.limitRanking.sort((a, b) => b.score - a.score);
+        player.limitRanking = player.limitRanking.slice(0, 20);
+      }
+    });
 
-    const title = getTitle(data.points);
+    const title = getTitle(p.points);
     mainEl.innerHTML = '<div class="step-title">結果発表</div>';
     const panel = document.createElement('div');
     panel.className = 'info-panel';
     if (state.mode === 'time') {
       panel.innerHTML = `
-        <h3>タイム測定 終了！</h3>
+        <h3>タイム測定 終了！（${p.name}）</h3>
         <p>タイム: <strong>${elapsed.toFixed(1)} 秒</strong></p>
         <p>ミス回数: ${state.miss} 回</p>
-        <p>獲得ポイント: +${earnedPts} pt（累計: ${data.points} pt）</p>
+        <p>獲得ポイント: +${earnedPts} pt（累計: ${p.points} pt）</p>
         <p>現在の称号: <strong>${title}</strong></p>
       `;
       addLog(`終了！タイムは${elapsed.toFixed(1)}秒、${earnedPts}ポイント獲得しました。`, true);
     } else if (state.mode === 'limit') {
       panel.innerHTML = `
-        <h3>時間制限 終了！</h3>
+        <h3>時間制限 終了！（${p.name}）</h3>
         <p>正解数: <strong>${state.score} 問</strong></p>
         <p>ミス回数: ${state.miss} 回</p>
-        <p>獲得ポイント: +${earnedPts} pt（累計: ${data.points} pt）</p>
+        <p>獲得ポイント: +${earnedPts} pt（累計: ${p.points} pt）</p>
         <p>現在の称号: <strong>${title}</strong></p>
       `;
       addLog(`終了！${state.score}問正解、${earnedPts}ポイント獲得しました。`, true);
